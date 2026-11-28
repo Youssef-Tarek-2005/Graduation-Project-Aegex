@@ -562,6 +562,8 @@ def main(argv=None) -> int:
                 say(f"{datetime.fromtimestamp(t0):%H:%M:%S} " + (", ".join(f"ATTACK {k} from {src}" for _, k, src in attacks)
                     or "normal traffic") + f" | totals: {s['flows']:,} flows, {s['events']:,} events, "
                     f"{s['attacks']} attacks, {s['ai_alerts']} AI alerts")
+            except httpx.TransportError:                   # the API is down or restarting: wait, don't crash
+                say(f"the API at {api} is not answering (is its window still open?); retrying every {CHUNK} s ...")
             except Exception as exc:
                 say(f"round failed (it goes on): {type(exc).__name__}: {exc}")
                 traceback.print_exc(limit=2)
